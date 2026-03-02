@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ACT 12 Thor's Fitness System</title>
+
+<style>
+html, body{
+    margin:0;
+    padding:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f4f6fa;
+    height:100%;
+    overflow-x:hidden;
+}
+
+.hidden{display:none;}
+
+header{
+    position:sticky;
+    top:0;
+    z-index:1000;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 25px;
+    background:white;
+    box-shadow:0 2px 8px rgba(0,0,0,0.05);
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:bold;
+    font-size:18px;
+    color:#1e3c72;
+}
+
+.logo-box{
+    width:35px;
+    height:35px;
+    border-radius:8px;
+    background:linear-gradient(90deg,#f6b300,#2a7de1);
+}
+
+.tab-btn{
+    border:none;
+    background:none;
+    font-weight:bold;
+    cursor:pointer;
+    margin-left:15px;
+}
+
+.main-scroll{
+    height:calc(100vh - 70px);
+    overflow-y:auto;
+    padding-bottom:40px;
+}
+
+.container{
+    padding:20px;
+    max-width:1100px;
+    margin:auto;
+}
+
+.profile-card{
+    background:linear-gradient(90deg,#f6b300,#2a7de1);
+    color:white;
+    padding:20px;
+    border-radius:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+
+.progress{
+    height:15px;
+    background:rgba(255,255,255,0.4);
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:10px;
+    width:100%;
+}
+
+.progress-bar{
+    height:100%;
+    background:white;
+    width:0%;
+    transition:0.4s;
+}
+
+.quote{
+    margin-top:10px;
+    font-style:italic;
+    font-size:14px;
+    opacity:0.9;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+    margin-bottom:20px;
+}
+
+.exercise{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+    padding:10px;
+    border-radius:10px;
+    background:#f9fbff;
+    flex-wrap:wrap;
+}
+
+.circle-btn{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    border:none;
+    background:#2a7de1;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.complete-btn{
+    background:#f6b300;
+    border:none;
+    padding:6px 12px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.complete-btn:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+}
+
+.category-tabs button{
+    margin-right:8px;
+    margin-bottom:5px;
+    padding:5px 10px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    background:#e2e6f2;
+}
+
+.category-tabs button.active{
+    background:#2a7de1;
+    color:white;
+}
+
+.popup{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.3);
+    text-align:center;
+    display:none;
+    z-index:2000;
+}
+
+.admin-panel{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    margin-top:20px;
+}
+
+.logout-btn{
+    margin-top:10px;
+    background:#f44336;
+    color:white;
+    border:none;
+    padding:8px 15px;
+    border-radius:8px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">
+<div class="logo-box"></div>
+ACT 12 Thor's Fitness System
+</div>
+<div>
+<button class="tab-btn" onclick="showPage('dashboard')">Dashboard</button>
+<button class="tab-btn" onclick="showPage('leaderboard')">Leaderboard</button>
+<button class="tab-btn" onclick="showAdminLogin()">Admin</button>
+</div>
+</header>
+
+<div class="main-scroll">
+<div class="container">
+
+<!-- LOGIN SECTION -->
+<div id="loginScreen" class="card">
+<h3>Welcome! Enter your name:</h3>
+<input type="text" id="usernameInput" placeholder="Your name">
+<button onclick="loginUser()">Login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<div class="profile-card">
+<div>
+<h2 id="usernameDisplay"></h2>
+<p>Level <span id="level"></span></p>
+<div class="progress">
+<div class="progress-bar" id="xpBar"></div>
+</div>
+<div class="quote" id="dailyQuote"></div>
+</div>
+<div>
+🔥 <span id="streak"></span> Days
+</div>
+</div>
+
+<button class="logout-btn" onclick="logout()">Logout</button>
+
+<br>
+
+<div class="card">
+<div class="category-tabs" id="categoryTabs"></div>
+<br>
+<div id="exerciseList"></div>
+</div>
+
+</div>
+
+<!-- LEADERBOARD -->
+<div id="leaderboard" class="hidden">
+<div class="card">
+<h3>Leaderboard</h3>
+<ol id="leaderboardList"></ol>
+</div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div id="adminLogin" class="hidden card">
+<h3>Admin Login</h3>
+<input type="password" id="adminPass" placeholder="Password">
+<button onclick="loginAdmin()">Login</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="hidden admin-panel">
+<h3>ADMIN PANEL</h3>
+
+<h4>Switch User</h4>
+<select id="userSelect" onchange="switchUser()"></select>
+<button onclick="createUser()">Create User</button>
+<button onclick="deleteUser()">Delete User</button>
+
+<h4>XP Controls</h4>
+<button onclick="addXPManual()">+50 XP</button>
+<button onclick="forceLevelUp()">Force Level Up</button>
+<button onclick="resetUser()">Reset User</button>
+
+<h4>XP Multiplier</h4>
+<select onchange="changeMultiplier(this.value)">
+<option value="1">1x</option>
+<option value="2">2x</option>
+<option value="3">3x</option>
+</select>
+
+<h4>Restore Defaults</h4>
+<button onclick="restoreDefaults()">Restore Exercises</button>
+
+<h4>Remove Exercise</h4>
+<select id="exerciseRemoveSelect"></select>
+<button onclick="removeExercise()">Remove Selected</button>
+
+</div>
+
+</div>
+</div> <!-- close main-scroll -->
+
+<div class="popup" id="levelPopup">
+<h2>🎉 LEVEL UP!</h2>
+<p>You unlocked a new level!</p>
+<button onclick="closePopup()">Close</button>
+</div>
+
+<script>
+const levelSound=new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+const completeSound=new Audio("https://actions.google.com/sounds/v1/cartoon/pop.ogg");
+
+const quotes=[
+"Discipline beats motivation.",
+"Small reps build big results.",
+"Earn your level.",
+"Consistency creates champions.",
+"Push beyond limits.",
+"Every rep counts.",
+"Level up your life."
+];
+
+let defaultExercises=[
+{name:"Push Ups",category:"Upper",xp:10,target:15},
+{name:"Pull Ups",category:"Upper",xp:20,target:10},
+{name:"Sit Ups",category:"Core",xp:8,target:20},
+{name:"Plank",category:"Core",xp:25,target:60},
+{name:"Squats",category:"Legs",xp:12,target:20},
+{name:"Lunges",category:"Legs",xp:15,target:15},
+{name:"Burpees",category:"Cardio",xp:20,target:12},
+{name:"Mountain Climbers",category:"Cardio",xp:15,target:30}
+];
+
+let categories=["All","Upper","Core","Legs","Cardio"];
+let users={};
+let currentUser=null;
+let selectedCategory="All";
+
+function createNewUser(){
+    return{
+        xp:0,
+        level:1,
+        streak:0,
+        multiplier:1,
+        lastActive:new Date().toDateString(),
+        exercises:JSON.parse(JSON.stringify(defaultExercises))
+    };
+}
+
+// LOGIN BY NAME
+function loginUser(){
+    let name=document.getElementById("usernameInput").value.trim();
+    if(!name) return alert("Please enter your name.");
+    if(!users[name]) users[name]=createNewUser();
+    currentUser=name;
+    document.getElementById("loginScreen").classList.add("hidden");
+    dailyReset();
+    renderAll();
+    showPage("dashboard");
+    save();
+}
+
+function logout(){
+    currentUser=null;
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("adminPanel").classList.add("hidden");
+    document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+// STORAGE
+function save(){localStorage.setItem("act_users",JSON.stringify(users));}
+
+function dailyReset(){
+    if(!currentUser) return;
+    let today=new Date().toDateString();
+    let u=users[currentUser];
+    if(u.lastActive!==today){
+        u.exercises.forEach(e=>e.current=0);
+        u.streak=0;
+        u.lastActive=today;
+    }
+}
+
+// RENDER FUNCTIONS
+function renderAll(){
+    if(!currentUser) return;
+    renderProfile();
+    renderExercises();
+    renderLeaderboard();
+    renderUsers();
+    renderCategories();
+    renderExerciseRemoveList();
+    save();
+}
+
+function renderProfile(){
+    let u=users[currentUser];
+    document.getElementById("usernameDisplay").innerText=currentUser;
+    document.getElementById("level").innerText=u.level;
+    document.getElementById("streak").innerText=u.streak;
+    document.getElementById("xpBar").style.width=(u.xp/(u.level*100))*100+"%";
+    let dayIndex=new Date().getDate()%quotes.length;
+    document.getElementById("dailyQuote").innerText=quotes[dayIndex];
+}
+
+function renderCategories(){
+    let div=document.getElementById("categoryTabs");
+    div.innerHTML="";
+    categories.forEach(cat=>{
+        let btn=document.createElement("button");
+        btn.innerText=cat;
+        btn.className=cat===selectedCategory?"active":"";
+        btn.onclick=()=>{selectedCategory=cat;renderExercises();renderCategories();};
+        div.appendChild(btn);
+    });
+}
+
+function renderExercises(){
+    let list=document.getElementById("exerciseList");
+    list.innerHTML="";
+    let u=users[currentUser];
+    u.exercises.forEach((ex,i)=>{
+        if(selectedCategory!=="All"&&ex.category!==selectedCategory)return;
+        if(!ex.current) ex.current=0;
+        let div=document.createElement("div");
+        div.className="exercise";
+        div.innerHTML=`
+        <div>
+        <strong>${ex.name}</strong><br>
+        ${ex.current}/${ex.target} reps • ${ex.xp*u.multiplier} XP
+        </div>
+        <div>
+        <button class="circle-btn" onclick="changeRep(${i},-1)">-</button>
+        <button class="circle-btn" onclick="changeRep(${i},1)">+</button>
+        <button class="complete-btn" ${ex.current<ex.target?'disabled':''}
+        onclick="completeExercise(${i})">Complete</button>
+        </div>
+        `;
+        list.appendChild(div);
+    });
+}
+
+function changeRep(i,val){
+    let ex=users[currentUser].exercises[i];
+    ex.current=Math.max(0,(ex.current||0)+val);
+    renderExercises();
+    save();
+}
+
+function completeExercise(i){
+    let u=users[currentUser];
+    let ex=u.exercises[i];
+    if(ex.current>=ex.target){
+        u.xp+=ex.xp*u.multiplier;
+        u.streak++;
+        ex.current=0;
+        completeSound.play();
+        if(u.xp>=u.level*100){
+            u.xp=0;
+            u.level++;
+            levelSound.play();
+            document.getElementById("levelPopup").style.display="block";
+        }
+        renderAll();
+    }
+}
+
+function renderLeaderboard(){
+    let list=document.getElementById("leaderboardList");
+    list.innerHTML="";
+    let sorted=Object.entries(users).sort((a,b)=>{
+        if(b[1].level===a[1].level) return b[1].xp-a[1].xp;
+        return b[1].level-a[1].level;
+    });
+    sorted.forEach(u=>{
+        let li=document.createElement("li");
+        li.innerText=`${u[0]} - Level ${u[1].level}`;
+        list.appendChild(li);
+    });
+}
+
+function renderUsers(){
+    let sel=document.getElementById("userSelect");
+    sel.innerHTML="";
+    Object.keys(users).forEach(name=>{
+        let opt=document.createElement("option");
+        opt.value=name;
+        opt.innerText=name;
+        if(name===currentUser) opt.selected=true;
+        sel.appendChild(opt);
+    });
+}
+
+function switchUser(){
+    currentUser=document.getElementById("userSelect").value;
+    dailyReset();
+    renderAll();
+}
+
+// ADMIN FUNCTIONS
+function createUser(){
+    let name=prompt("Enter username:");
+    if(name&&!users[name]){
+        users[name]=createNewUser();
+        currentUser=name;
+        renderAll();
+    }
+}
+
+function deleteUser(){
+    delete users[currentUser];
+    currentUser=Object.keys(users)[0];
+    renderAll();
+}
+
+function addXPManual(){users[currentUser].xp+=50;renderAll();}
+function forceLevelUp(){users[currentUser].level++;renderAll();}
+function resetUser(){users[currentUser]=createNewUser();renderAll();}
+function restoreDefaults(){users[currentUser].exercises=JSON.parse(JSON.stringify(defaultExercises));renderAll();}
+function changeMultiplier(v){users[currentUser].multiplier=parseInt(v);renderExercises();}
+
+// REMOVE EXERCISE
+function renderExerciseRemoveList(){
+    let sel=document.getElementById("exerciseRemoveSelect");
+    if(!sel) return;
+    sel.innerHTML="";
+    users[currentUser].exercises.forEach((ex,i)=>{
+        let opt=document.createElement("option");
+        opt.value=i;
+        opt.innerText=ex.name + " ("+ex.category+")";
+        sel.appendChild(opt);
+    });
+}
+function removeExercise(){
+    let sel=document.getElementById("exerciseRemoveSelect");
+    let index=sel.value;
+    if(index!==null){
+        users[currentUser].exercises.splice(index,1);
+        renderAll();
+    }
+}
+
+// PAGE NAVIGATION
+function showPage(id){
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("leaderboard").classList.add("hidden");
+    if(id && document.getElementById(id)) document.getElementById(id).classList.remove("hidden");
+}
+
+// ADMIN LOGIN
+function showAdminLogin(){document.getElementById("adminLogin").classList.remove("hidden");}
+function loginAdmin(){
+    if(document.getElementById("adminPass").value==="GAILE12307"){
+        document.getElementById("adminLogin").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+    }else alert("Wrong Password");
+}
+
+function closePopup(){document.getElementById("levelPopup").style.display="none";}
+
+init();
+
+function init(){
+    if(localStorage.getItem("act_users")) users=JSON.parse(localStorage.getItem("act_users"));
+    renderAll();
+}
+</script>
+
+</body>
+</html>
